@@ -11,6 +11,9 @@ export interface Props {
 }
 
 const { title, description, image } = Astro.props
+// 七牛把 /posts/x 302 到 /posts/x/index.html，两种地址内容相同；统一以目录形式为规范地址（CARM-872）
+const canonicalURL = new URL(Astro.url.pathname.replace(/index\.html$/, ''), Astro.site).href
+const isNotFound = /^\/404(\.html|\/)?$/.test(Astro.url.pathname)
 ---
 
 <!-- Global Metadata -->
@@ -23,8 +26,9 @@ const { title, description, image } = Astro.props
 <title>{title}</title>
 <meta name="title" content={title} />
 <meta name="description" content={description} />
-{/^\/404(\.html|\/)?$/.test(Astro.url.pathname) && <meta name="robots" content="noindex" />}
+{isNotFound && <meta name="robots" content="noindex" />}
 
+{!isNotFound && <link rel="canonical" href={canonicalURL} />}
 <link rel="sitemap" href="/sitemap-index.xml" />
 
 <!-- share -->
@@ -35,7 +39,7 @@ const { title, description, image } = Astro.props
   property="og:image"
   content={image || 'https://blog.peterchen97.cn/favicon.png'}
 />
-<meta property="og:url" content="https://blog.peterchen97.cn" />
+<meta property="og:url" content={canonicalURL} />
 
 <!-- dark theme -->
 <script is:inline>
@@ -87,8 +91,18 @@ const { title, description, image } = Astro.props
   LogRocket && LogRocket.init('blog-mi42z/blog')
 </script>
 
+<!-- umami：/x/index.html 与 /x/ 记成同一路径，按目录形式上报（CARM-872） -->
+<script is:inline>
+  window.umamiBeforeSend = function (type, payload) {
+    if (payload && typeof payload.url === 'string') {
+      payload.url = payload.url.replace(/\/index\.html(?=$|[?#])/, '/')
+    }
+    return payload
+  }
+</script>
 <script
   is:inline
   async
   src="https://a.hweb.peterchen97.cn/script.js"
-  data-website-id="fa4feca6-0759-4125-90cd-02a0e3016b1b"></script>
+  data-website-id="fa4feca6-0759-4125-90cd-02a0e3016b1b"
+  data-before-send="umamiBeforeSend"></script>
