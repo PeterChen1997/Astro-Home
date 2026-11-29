@@ -40,6 +40,11 @@ test -s "$upload_lists/html"
 upload --file-list "$upload_lists/html"
 node scripts/qiniu-cache.mjs "$QSHELL" html "$upload_lists/refresh"
 
+# 七牛源站对不存在的 key 返回 bucket 里的 errno-404（状态码 404）；没有它会 302 到 /404.html（200，软 404）。
+# 全站共享：博客、/twnkle/、/beatlock/ 的未知路径都走这里（CARM-806）。
+echo "==> Uploading errno-404..."
+"$QSHELL" fput peter-blog errno-404 dist/404.html --mimetype text/html --overwrite
+
 echo "==> Refreshing blog HTML and directory URLs..."
 "$QSHELL" cdnrefresh -i "$upload_lists/refresh"
 

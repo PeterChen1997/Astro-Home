@@ -11,7 +11,14 @@ export default defineConfig({
   site: 'https://blog.peterchen97.cn',
   integrations: [
     tailwind(),
-    sitemap(),
+    // 两个 App 官网不在 Astro 构建内（各自仓库生成后直传七牛 twnkle/、beatlock/），
+    // 手动登记带斜杠的无参主入口，供搜索引擎发现（CARM-806）
+    sitemap({
+      customPages: [
+        'https://blog.peterchen97.cn/twnkle/',
+        'https://blog.peterchen97.cn/beatlock/'
+      ]
+    }),
     react(),
     mdx(),
     compress({
