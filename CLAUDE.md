@@ -54,7 +54,7 @@ pnpm chromatic    # 运行 Chromatic 可视化测试
 | **LogRocket** | 用户会话录制 |
 | **Umami** | 网站分析 (a.hweb.peterchen97.cn) |
 | **n8n** | 邮件订阅 webhook |
-| **Fly.io** | 部署平台 |
+| **七牛 CDN** | 生产静态站点托管与分发 |
 
 ## 目录结构
 
@@ -66,7 +66,7 @@ src/
 │   ├── Footer.astro     # 页脚
 │   ├── Main.astro       # 主内容包装器
 │   ├── Content.astro    # 文章内容包装器
-│   ├── PostCard.astro   # 文章卡片预览
+│   ├── PostListItem.astro   # 文章列表项
 │   ├── PageHeader.astro # 页面标题
 │   ├── CommonPicture.astro  # 图片组件
 │   ├── DropdownMenu.tsx # 移动端下拉菜单 (React)
@@ -198,17 +198,13 @@ export const MENUS = [
 
 ## 部署
 
-### Fly.io 配置
+### 生产发布（七牛 CDN）
 
-```toml
-app = "astro-peterchen97"
-internal_port = 3000
-```
-
-部署流程（静态资源发布到七牛 CDN）:
+在 `master` 上完成本机验证，取得发布授权后再执行以下流程：
 1. 执行 `pnpm run deploy`（即 `scripts/upload.sh`；注意必须用 `pnpm run deploy`，`pnpm deploy` 是 pnpm 内置的 workspace 部署保留命令，会报 ERR_PNPM_CANNOT_DEPLOY）
 2. 流程：`pnpm build` → qshell 先增量上传资源，再上传 HTML 到七牛 `peter-blog` bucket → 刷新本次构建的 HTML 和目录 URL。带哈希的 JS/CSS 设置为一年缓存，HTML 设置为 `no-cache`。
 3. **不要改写资源路径为 `cdn.peterchen97.cn`**：站点资源（`/_astro`、`/assets`）都在 `peter-blog` bucket，由 `blog.peterchen97.cn` 服务；`cdn.peterchen97.cn` 绑定的是另一个 bucket（`self-peter-chen`），改写会导致图片 404（曾因此在 8e7728d 移除 replace-cdn.sh）
+4. 发布后回读本次变更涉及的线上页面及静态资源。
 
 ## React 组件使用
 
