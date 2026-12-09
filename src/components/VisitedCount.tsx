@@ -1,6 +1,7 @@
 import { FaUsers, FaEye } from 'react-icons/fa/index.js'
 import { useEffect, useState } from 'react'
 
+import '../libs/browserStorage.js'
 import { isClientSide } from '../utils'
 
 // 从 localStorage 读取缓存的访问量数据
@@ -8,7 +9,7 @@ const loadCachedCounts = () => {
   if (!isClientSide()) return { uvCount: null, pvCount: null }
 
   try {
-    const cachedData = localStorage.getItem('site_visit_counts')
+    const cachedData = window.blogStorage.localStorage.getItem('site_visit_counts')
     if (cachedData) {
       const { uvCount, pvCount } = JSON.parse(cachedData)
       return { uvCount, pvCount }
@@ -23,15 +24,10 @@ const loadCachedCounts = () => {
 const cacheCounts = (uv: number, pv: number) => {
   if (!isClientSide()) return
 
-  try {
-    const dataToCache = {
-      uvCount: uv,
-      pvCount: pv
-    }
-    localStorage.setItem('site_visit_counts', JSON.stringify(dataToCache))
-  } catch (error) {
-    console.error('Failed to cache visit counts:', error)
-  }
+  window.blogStorage.localStorage.setItem(
+    'site_visit_counts',
+    JSON.stringify({ uvCount: uv, pvCount: pv })
+  )
 }
 
 const VisitedCount = () => {
@@ -52,23 +48,21 @@ const VisitedCount = () => {
     }
 
     const now = Date.now()
+    const { sessionStorage, localStorage } = window.blogStorage
     const uvKey = 'site_uv_timestamp'
     const pvKey = 'site_pv_session'
 
     // 检查 PV（每个会话只记录一次）
-    const sessionPV = sessionStorage.getItem(pvKey)
-
-    if (!sessionPV) {
+    // 内存标记跨不了页面，无法持久化时跳过统计，避免每次加载重复计数。
+    if (!sessionStorage.getItem(pvKey) && sessionStorage.setItem(pvKey, 'tracked')) {
       setShouldTrack(true)
-      sessionStorage.setItem(pvKey, 'tracked')
 
       // 检查是否是独立用户（24小时内只记录一次）
       const lastUVTime = localStorage.getItem(uvKey)
       const uvTimeThreshold = 24 * 60 * 60 * 1000 // 24小时
 
       if (!lastUVTime || now - parseInt(lastUVTime) > uvTimeThreshold) {
-        setIsUniqueUser(true)
-        localStorage.setItem(uvKey, now.toString())
+        setIsUniqueUser(localStorage.setItem(uvKey, now.toString()))
       }
     }
 

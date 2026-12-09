@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import '../libs/browserStorage.js'
 
 declare global {
   // Declare the global types for REMARK42 and remark_config so they can be used in this module.
@@ -70,13 +71,7 @@ export function Comments() {
     if (import.meta.env.SSR) {
       return undefined
     }
-    if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
-      return localStorage.getItem('theme')
-    }
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark'
-    }
-    return 'light'
+    return window.blogStorage.getTheme()
   })
 
   // Use effect to manage the Remark42 script.

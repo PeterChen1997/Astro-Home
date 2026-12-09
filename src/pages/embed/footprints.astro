@@ -5,6 +5,7 @@ import world from '../../data/geo/world-50m.geo.json'
 import provinces from '../../data/geo/china-provinces.geo.json'
 import nineDash from '../../data/geo/china-nine-dash.geo.json'
 import { parseConfig, renderFootprints, toFeatureCollection } from '../../libs/footprintMap'
+import browserStorage from '../../libs/browserStorage.js?raw'
 
 const footprints = renderFootprints(parseConfig(config), {
   world: toFeatureCollection(world, 'world-50m.geo.json'),
@@ -22,18 +23,12 @@ const fullRect = [0, 0, footprints.width, footprints.height].join(',')
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>我的足迹</title>
+    <script is:inline set:html={browserStorage}></script>
     <script is:inline>
       // 跟随主站主题；主站切换主题时 storage 事件会通知到 iframe
       ;(function () {
         function apply() {
-          var theme = null
-          try {
-            theme = localStorage.getItem('theme')
-          } catch (e) {}
-          var dark = theme
-            ? theme === 'dark'
-            : window.matchMedia('(prefers-color-scheme: dark)').matches
-          document.documentElement.classList.toggle('dark', dark)
+          document.documentElement.classList.toggle('dark', window.blogStorage.getTheme() === 'dark')
         }
         apply()
         window.addEventListener('storage', function (e) {

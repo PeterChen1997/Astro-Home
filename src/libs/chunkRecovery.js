@@ -13,17 +13,9 @@
   function recover(error) {
     if (reloading) return true
 
-    let canReload = false
-    try {
-      if (!sessionStorage.getItem(reloadKey)) {
-        sessionStorage.setItem(reloadKey, '1')
-        canReload = true
-      }
-    } catch {
-      // Without sessionStorage a reload could loop.
-    }
-
-    if (canReload) {
+    const { sessionStorage } = window.blogStorage
+    // The reload marker has to survive navigation to prevent a reload loop.
+    if (!sessionStorage.getItem(reloadKey) && sessionStorage.setItem(reloadKey, '1')) {
       reloading = true
       window.location.reload()
       return true

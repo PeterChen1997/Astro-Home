@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { IoSunnyOutline, IoMoonOutline } from 'react-icons/io5/index.js'
+import '../libs/browserStorage.js'
 
 export default function ThemeToggle() {
   const [isMounted, setIsMounted] = useState(false)
@@ -7,17 +8,11 @@ export default function ThemeToggle() {
     if (import.meta.env.SSR) {
       return undefined
     }
-    if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
-      return localStorage.getItem('theme')
-    }
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark'
-    }
-    return 'light'
+    return window.blogStorage.getTheme()
   })
   const toggleTheme = () => {
     const t = theme === 'light' ? 'dark' : 'light'
-    localStorage.setItem('theme', t)
+    window.blogStorage.localStorage.setItem('theme', t)
     setTheme(t)
     if (window.REMARK42) {
       window.REMARK42.changeTheme(t)

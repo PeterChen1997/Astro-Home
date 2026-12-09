@@ -22,7 +22,7 @@ upload() {
 
 echo "==> Building..."
 rm -rf ./dist
-pnpm build
+PUBLIC_SENTRY_RELEASE="${PUBLIC_SENTRY_RELEASE:-$(git rev-parse HEAD)}" pnpm build
 
 # 注意：不要在此改写资源路径为 cdn.peterchen97.cn。
 # 站点资源（/_astro、/assets）都在 peter-blog bucket，由 blog.peterchen97.cn 服务；

@@ -2,6 +2,7 @@
 // Import the global.css file here so that it is included on
 // all pages through the use of the <BaseHead /> component.
 import '../styles/global.css'
+import browserStorage from '../libs/browserStorage.js?raw'
 import chunkRecovery from '../libs/chunkRecovery.js?raw'
 
 export interface Props {
@@ -42,24 +43,10 @@ const isNotFound = /^\/404(\.html|\/)?$/.test(Astro.url.pathname)
 <meta property="og:url" content={canonicalURL} />
 
 <!-- dark theme -->
+<script is:inline set:html={browserStorage}></script>
 <script is:inline>
-  const theme = (() => {
-    if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
-      return localStorage.getItem('theme')
-    }
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-      return 'dark'
-    }
-    return 'light'
-  })()
-
-  window.theme = theme
-
-  if (theme === 'light') {
-    document.documentElement.classList.remove('dark')
-  } else {
-    document.documentElement.classList.add('dark')
-  }
+  window.theme = window.blogStorage.getTheme()
+  document.documentElement.classList.toggle('dark', window.theme !== 'light')
 </script>
 
 <script is:inline set:html={chunkRecovery}></script>
@@ -75,11 +62,21 @@ const isNotFound = /^\/404(\.html|\/)?$/.test(Astro.url.pathname)
     Sentry.init({
       dsn: 'https://9dc4194e92514fb8bf106caf3b0cc4aa@o540966.ingest.sentry.io/4504228952801280',
       integrations: [new BrowserTracing(), new Sentry.Replay()],
+      release: import.meta.env.PUBLIC_SENTRY_RELEASE,
       // 免费额度：trace 全采样一个月 4.6 万 span，常规会话回放早已超额被限流
       tracesSampleRate: 0.1,
       replaysSessionSampleRate: 0,
       replaysOnErrorSampleRate: 1
     })
+
+  window.blogStorage.reportFallbacks((storage, reason) => {
+    Sentry.addBreadcrumb({
+      category: 'web-storage',
+      message: 'Using in-memory storage fallback',
+      level: 'info',
+      data: { storage, reason }
+    })
+  })
 
   window.dispatchEvent(
     new CustomEvent('blog:chunk-reporter-ready', {
