@@ -51,6 +51,14 @@ const isNotFound = /^\/404(\.html|\/)?$/.test(Astro.url.pathname)
 
 <script is:inline set:html={chunkRecovery}></script>
 
+<!-- LogRocket 录制脚本（约 800KB）默认从境外 cdn.intake-lr.com 拉，境内很慢、拖住整页 load，
+     改用转存到七牛的副本。加载器在 import 时就插脚本，所以必须用内联脚本在模块执行前设置。
+     升级：重新下载 https://cdn.intake-lr.com/logger-1.min.js，按 sha256 前 8 位改名放进
+     public/assets/vendor/logrocket/，再改这里的文件名。 -->
+<script is:inline>
+  window._lrAsyncScript = '/assets/vendor/logrocket/logger-1.min.f33d0b04.js'
+</script>
+
 <!-- sentry -->
 <script>
   import * as Sentry from '@sentry/browser'
