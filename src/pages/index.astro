@@ -54,7 +54,8 @@ const posts = (await Astro.glob('./posts/*.{md,mdx}'))
                 tags={post.frontmatter.tags}
                 meta={[
                   dayjs(post.frontmatter.pubDate).format('YYYY-MM-DD'),
-                  readingTimeLabel(post.compiledContent?.())
+                  readingTimeLabel(post.compiledContent?.()) ||
+                    (post.frontmatter.readingTime ? `约 ${post.frontmatter.readingTime} 分钟` : '')
                 ]}
               />
             ))

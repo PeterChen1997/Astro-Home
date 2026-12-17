@@ -97,7 +97,8 @@ const postsByYear = posts.reduce((acc, post) => {
                         tags={post.frontmatter.tags}
                         meta={[
                           dayjs(post.frontmatter.pubDate).format('M月D日'),
-                          readingTimeLabel(post.compiledContent?.())
+                          readingTimeLabel(post.compiledContent?.()) ||
+                            (post.frontmatter.readingTime ? `约 ${post.frontmatter.readingTime} 分钟` : '')
                         ]}
                       />
                     ))
