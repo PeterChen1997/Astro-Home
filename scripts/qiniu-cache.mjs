@@ -1,9 +1,8 @@
 import { execFileSync } from 'node:child_process'
-import { readdir, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readFile } from 'node:fs/promises'
 
-const [qshell, mode, refreshFile] = process.argv.slice(2)
-const domain = 'https://blog.peterchen97.cn'
+// 用法：qiniu-cache.mjs <qshell> assets|html <key-list>，只处理清单里的 key（deploy-plan.mjs 生成）
+const [qshell, mode, keyFile] = process.argv.slice(2)
 const bucket = 'peter-blog'
 const contentType = 'application/x-www-form-urlencoded'
 
@@ -34,32 +33,21 @@ async function setCacheControl(key, cacheControl) {
   }
 }
 
-async function htmlKeys(directory = '') {
-  const entries = await readdir(join('dist', directory), { withFileTypes: true })
-  const keys = await Promise.all(entries.map((entry) => {
-    const key = join(directory, entry.name)
-    if (entry.isDirectory()) return htmlKeys(key)
-    return entry.isFile() && key.endsWith('.html') ? [key] : []
-  }))
-  return keys.flat()
+// 一次并发 8 个，避免逐个串行调接口
+async function setAll(keys, cacheControl) {
+  for (let i = 0; i < keys.length; i += 8) {
+    await Promise.all(keys.slice(i, i + 8).map((key) => setCacheControl(key, cacheControl)))
+  }
 }
 
+if (!keyFile || !['assets', 'html'].includes(mode)) {
+  throw new Error('Use assets or html with a key-list path')
+}
+const keys = (await readFile(keyFile, 'utf8')).split('\n').filter(Boolean)
+
 if (mode === 'assets') {
-  const assets = await readdir('dist/_astro')
-  for (const asset of assets.filter((name) => /\.[a-f0-9]{8}\.(js|css)$/.test(name))) {
-    await setCacheControl(`_astro/${asset}`, 'public, max-age=31536000, immutable')
-  }
-} else if (mode === 'html' && refreshFile) {
-  const urls = []
-  for (const key of (await htmlKeys()).sort()) {
-    await setCacheControl(key, 'no-cache')
-    const encodedPath = key.split('/').map(encodeURIComponent).join('/')
-    urls.push(`${domain}/${encodedPath}`)
-    if (key === 'index.html' || key.endsWith('/index.html')) {
-      urls.push(`${domain}/${encodedPath.slice(0, -'index.html'.length)}`)
-    }
-  }
-  await writeFile(refreshFile, `${urls.join('\n')}\n`)
+  const hashed = keys.filter((key) => /^_astro\/.+\.[a-f0-9]{8}\.(js|css)$/.test(key))
+  await setAll(hashed, 'public, max-age=31536000, immutable')
 } else {
-  throw new Error('Use assets or html with a refresh-list path')
+  await setAll(keys, 'no-cache')
 }
