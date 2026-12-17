@@ -1,0 +1,44 @@
+---
+// 文章内的洞察卡片：一张卡 = 一个维度，替代长表格
+export interface Props {
+  cards: {
+    dim: string
+    title: string
+    ai: string
+    sub: string
+    mid: string
+  }[]
+}
+
+const { cards } = Astro.props
+---
+
+<div class="insight-cards not-prose my-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+  {
+    cards.map((card, i) => (
+      <section class="insight-card flex flex-col rounded-2xl border border-orange-200 bg-white p-5 shadow-sm dark:border-zinc-700 dark:bg-gray-800">
+        <div class="mb-3 flex items-center gap-3">
+          <span class="flex h-9 w-9 items-center justify-center rounded-full bg-orange-500 text-sm font-bold text-white">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <span class="text-lg font-bold text-orange-600 dark:text-orange-400">{card.dim}</span>
+        </div>
+        <p class="mb-4 text-base font-bold leading-7 text-gray-900 dark:text-gray-100">{card.title}</p>
+        <dl class="mt-auto space-y-3 text-sm leading-6">
+          <div class="rounded-xl bg-orange-50 px-3 py-2 dark:bg-gray-700">
+            <dt class="font-semibold text-orange-700 dark:text-orange-300">希望 AI 做到</dt>
+            <dd class="text-gray-700 dark:text-gray-200">{card.ai}</dd>
+          </div>
+          <div class="rounded-xl bg-slate-50 px-3 py-2 dark:bg-gray-700">
+            <dt class="font-semibold text-slate-700 dark:text-slate-300">倒推 · 作为下属</dt>
+            <dd class="text-gray-700 dark:text-gray-200">{card.sub}</dd>
+          </div>
+          <div class="rounded-xl bg-sky-50 px-3 py-2 dark:bg-gray-700">
+            <dt class="font-semibold text-sky-700 dark:text-sky-300">倒推 · 作为中层</dt>
+            <dd class="text-gray-700 dark:text-gray-200">{card.mid}</dd>
+          </div>
+        </dl>
+      </section>
+    ))
+  }
+</div>
